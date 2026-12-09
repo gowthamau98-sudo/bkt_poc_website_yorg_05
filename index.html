@@ -1265,6 +1265,27 @@ When you choose a BKT tyre, you&#8217;re choosing a legacy of expertise, innovat
   <p>
 
   <script type='text/javascript'>
+  // 1. Generate and persist a standalone Browser ID
+    function getBrowserId() {
+      let browserId = localStorage.getItem('bkt_browser_id');
+      if (!browserId) {
+        browserId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? 'bkt_' + crypto.randomUUID() : 'bkt_' + Date.now() + '_' + Math.random().toString(36).substring(2, 11);
+        localStorage.setItem('bkt_browser_id', browserId);
+      }
+      return String(browserId);
+    }
+
+    // 2. Pass it to Salesforce once Embedded Messaging is ready
+    window.addEventListener('onEmbeddedMessagingReady', () => {
+      try {
+        // Match this key to your Salesforce Hidden Pre-Chat Field name
+        embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({'bkt_browser_id': getBrowserId() }); // bkt_browser_id is the prechat parameter which is set in the Salesforce with same name
+      } catch (err) {
+        console.error('Error setting hidden prechat fields: ', err);
+      }
+    });
+
+    // 3. Initialize Embedded Messaging 
 	function initEmbeddedMessaging() {
 		try {
 			embeddedservice_bootstrap.settings.language = 'en_US'; // For example, enter 'en' or 'en-US'
